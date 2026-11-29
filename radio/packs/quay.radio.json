@@ -20,7 +20,7 @@
     "control": {
       "name": "Quay",
       "role": "Harbor control",
-      "voice": "Serena",
+      "voice": "Eric",
       "direction": "A harbor dispatcher near the end of shift. Warm, steady middle register. Let the berth number or obstacle carry the weight of the sentence."
     }
   },
@@ -335,7 +335,7 @@
             "White line's clear again. Come into berth {berth}."
           ],
           "answer": [
-            "Latch hauled it away. Number {berth} is all yours."
+            "My deckhand hauled it clear. Number {berth} is all yours."
           ],
           "own": [
             "I see the white line again. Taking berth {berth}."
@@ -483,7 +483,7 @@
       "control|Take number {berth}. Follow the white lamp.": {
         "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
       },
-      "control|Latch hauled it away. Number {berth} is all yours.": {
+      "control|My deckhand hauled it clear. Number {berth} is all yours.": {
         "direction": "A short, practical call. Make the first word clear before you add the detail."
       },
       "control|Flatbed's gone. Number {berth} is open.": {

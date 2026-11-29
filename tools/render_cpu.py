@@ -13,11 +13,16 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--batch", type=int, default=0, help="0 for audition; positive for production batches, negative for pickups")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--role", help="Recast this pack speaker ID in batches of eight")
     parser.add_argument("--line", action="append", help="Audition a specific take ID; repeat for a scene")
     parser.add_argument("--voice", help="Try one Qwen speaker for the selected audition lines")
     args = parser.parse_args()
     rows = takes()
-    batches = list(jobs(rows))
+    if args.role:
+        rows = [r for r in rows if r[2] == args.role]
+        if not rows or args.batch <= 0:
+            parser.error("choose a known role and a positive batch number")
+    batches = list(jobs(rows, max_lines=8 if args.role else 48))
     selected = list(jobs(pickups(rows), max_lines=8)) if args.batch < 0 else batches
     if abs(args.batch) > len(selected):
         parser.error("batch out of range")
