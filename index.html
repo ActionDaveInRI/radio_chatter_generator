@@ -1,1 +1,51 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio chatter generator</title><style>body{max-width:850px;margin:60px auto;padding:0 24px;background:#f6f5ef;color:#242823;font:17px/1.6 system-ui}h1{font:48px/1.1 Georgia,serif}a{color:#275b47}li{margin:26px 0}p{margin:4px 0}header p{max-width:65ch}footer{border-top:1px solid #ccc;margin-top:40px;padding-top:20px}</style></head><body><header><a href="https://actiondaveinri.github.io/spaceship/">← All projects</a><h1>Radio chatter generator</h1><p>Speech synthesis experiments, from scripted exchanges to browser language models.</p></header><main><ul><li><a href="versions/tts_09.html">Scripted radio chatter · tts_09</a><p>Start here. Uses browser speech synthesis; no model download.</p></li><li><a href="versions/tts_06.html">tts_06.html</a><p>Earlier scripted speech experiment.</p></li><li><a href="versions/tts_08.html">tts_08.html</a><p>Earlier scripted speech experiment.</p></li><li><a href="versions/tts_09_b_lm-02.html">tts_09_b_lm-02.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm-02_hybrid-recursive-SF.html">tts_09_b_lm-02_hybrid-recursive-SF.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm-02_hybrid-recursive-SF_DIA.html">tts_09_b_lm-02_hybrid-recursive-SF_DIA.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm-02_hybrid-recursive-SF_stable.html">tts_09_b_lm-02_hybrid-recursive-SF_stable.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm-02_hybrid-recursive.html">tts_09_b_lm-02_hybrid-recursive.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm-02_hybrid.html">tts_09_b_lm-02_hybrid.html</a><p>Language-model experiment; may download a model.</p></li><li><a href="versions/tts_09_b_lm.html">tts_09_b_lm.html</a><p>Language-model experiment; may download a model.</p></li></ul></main><footer><a href="https://github.com/ActionDaveInRI/radio_chatter_generator">Source on GitHub</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a1b">
+  <title>Radio Chatter · Receiver</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="desk.css">
+  <script type="module" src="desk.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="mast">
+    <div class="brand"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>Radio Chatter</h1></div>
+    <nav aria-label="Project"><a href="examples/berth.html">Docking trial</a><a href="integration.html">Game kit</a></nav>
+  </header>
+  <div class="workbench">
+    <section class="receiver" aria-label="Radio receiver">
+      <div class="case-head"><span class="screw"></span><span class="engraved">Communications receiver</span><span class="vents" aria-hidden="true"></span><span class="screw"></span></div>
+      <div class="glass">
+        <div class="readout"><div><div class="display-label" id="region">Orbital salvage yard</div><h2 id="station">Cinder Quay</h2></div><div class="channel-readout"><small>CH</small><b id="channel">04</b></div></div>
+        <div class="tuner" aria-hidden="true"><div class="ticks"></div><div class="needle" id="needle"></div><div class="scale"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span></div></div>
+        <div class="air"><div class="air-head"><span class="lamp" id="lamp"></span><span id="air-state">Standby</span><span id="audio-mode"></span></div>
+          <div class="current" aria-live="off"><b id="speaker"></b><p id="line">Open the receiver to hear the yard crew.</p></div>
+        </div>
+        <div class="scope" aria-hidden="true"><canvas id="scope"></canvas></div>
+      </div>
+      <div class="transport"><button class="power" id="power" disabled><i aria-hidden="true"></i><span>Open receiver</span></button>
+        <label class="level">Volume <output for="volume" id="volume-readout">80%</output><input id="volume" type="range" min="0" max="100" value="80"></label>
+      </div>
+    </section>
+    <aside class="controls">
+      <h2>Channel presets</h2>
+      <div id="presets" class="presets"><button class="preset" data-pack="quay" aria-pressed="true"><span class="preset-number">04</span><span><strong>Cinder Quay</strong><small>Orbital salvage yard</small></span><i aria-hidden="true"></i></button>
+      <button class="preset" data-pack="strait" aria-pressed="false"><span class="preset-number">11</span><span><strong>South Strait</strong><small>Coastal flight tests</small></span><i aria-hidden="true"></i></button></div>
+      <div class="settings">
+        <div class="switch-row"><label for="auto">Automatic traffic</label><input id="auto" type="checkbox" checked role="switch"></div>
+        <label class="split" for="pace">Pace<select id="pace"><option value="1.9">Unhurried</option><option value="1" selected>Normal</option><option value=".45">Busy</option></select></label>
+        <label class="split" for="view">Sightline<select id="view"><option value="drift">Changing</option><option value="ask">Operator has a clue</option><option value="report">Observer sees first</option><option value="shared">Both see it</option></select></label>
+      </div>
+    </aside>
+    <section class="log-panel"><div class="section-head"><h2>Transmission log</h2><button class="plain" id="clear" disabled>Clear log</button></div>
+      <p id="empty" class="empty">Received calls will appear here.</p><ol id="log" role="log" aria-live="polite" aria-relevant="additions"></ol>
+    </section>
+    <section class="field-panel"><div class="section-head"><h2>Situation</h2><span id="traffic-state" class="small-label">Off air</span></div>
+      <p id="situation">Choose an incident to put it on the channel.</p><p class="detail" id="perspective"></p>
+      <div class="scenario-buttons" id="scenarios"></div>
+    </section>
+  </div>
+  <footer><a href="versions/">Original experiments</a><a href="https://github.com/ActionDaveInRI/radio_chatter_generator">Source</a></footer>
+</main>
+</body></html>

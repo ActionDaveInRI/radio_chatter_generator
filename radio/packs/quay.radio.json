@@ -1,0 +1,455 @@
+{
+  "format": "radio-chatter-pack/1",
+  "id": "quay",
+  "title": "Cinder Quay",
+  "channel": "04",
+  "region": "Orbital salvage yard",
+  "speakers": {
+    "tug": {
+      "name": "Knuckle",
+      "role": "Tug pilot",
+      "voice": "awb"
+    },
+    "deck": {
+      "name": "Latch",
+      "role": "Deckhand",
+      "voice": "rms"
+    },
+    "control": {
+      "name": "Quay",
+      "role": "Harbor control",
+      "voice": "slt"
+    }
+  },
+  "slots": {
+    "cargo": [
+      "cable drum",
+      "pump housing",
+      "survey buoy"
+    ],
+    "berth": [
+      "two",
+      "four",
+      "six"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "tow",
+      "title": "Loose cargo",
+      "fields": [
+        "cargo"
+      ],
+      "steps": [
+        "tow.lost",
+        [
+          "tow.missed",
+          null
+        ],
+        "tow.secured"
+      ]
+    },
+    {
+      "id": "arrival",
+      "title": "Berth arrival",
+      "fields": [
+        "berth"
+      ],
+      "steps": [
+        "traffic.inbound",
+        [
+          "berth.held",
+          null
+        ],
+        "berth.clear",
+        "ship.docked"
+      ]
+    }
+  ],
+  "events": {
+    "tow.lost": {
+      "label": "Tow line slack",
+      "crew": [
+        "tug",
+        "deck"
+      ],
+      "fields": [
+        "cargo"
+      ],
+      "priority": 2,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Latch, my winch just ran light. Can you see the {cargo}?",
+          "Latch, I've got the hook back. What's on your side?"
+        ],
+        "report": [
+          "Knuckle, the {cargo} is moving and you're standing still.",
+          "Knuckle, your {cargo} just went past my window."
+        ],
+        "answer": [
+          "There's your {cargo}. One yellow strap trailing.",
+          "I see it. The {cargo} took the sling with it."
+        ],
+        "commit": [
+          "I felt it go. Keep an eye on that strap.",
+          "I'll bring the hook around. Keep talking."
+        ],
+        "own": [
+          "Latch, I've lost the {cargo}. I can still see the strap.",
+          "My hook's empty. I've got eyes on the {cargo}."
+        ],
+        "ack": [
+          "I've got the rail. Bring it by me.",
+          "Copy. I'm coming out to the rail."
+        ],
+        "shared": [
+          "I'll take the hook. You take the strap.",
+          "Leave the winch to me. Can you get a hand on that strap?"
+        ]
+      }
+    },
+    "tow.missed": {
+      "label": "First catch missed",
+      "crew": [
+        "deck",
+        "tug"
+      ],
+      "fields": [
+        "cargo"
+      ],
+      "priority": 1,
+      "shared": "quiet",
+      "moves": {
+        "ask": [
+          "Did that take? I lost the strap below the rail."
+        ],
+        "report": [
+          "Latch, the hook slid right past the {cargo}."
+        ],
+        "answer": [
+          "Missed it. It's turning the other way now."
+        ],
+        "commit": [
+          "I'll wait for the stripe to come round.",
+          "One more turn. I've got time."
+        ],
+        "own": [
+          "Missed the strap by about a glove.",
+          "The {cargo} rolled away from me. Coming round again."
+        ],
+        "ack": [
+          "Take your time. I've got the light on it."
+        ],
+        "shared": [
+          "Let it turn once more. I'll get the striped end."
+        ]
+      }
+    },
+    "tow.secured": {
+      "label": "Load on deck",
+      "crew": [
+        "deck",
+        "tug"
+      ],
+      "fields": [
+        "cargo"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Knuckle, have you got the weight?"
+        ],
+        "report": [
+          "I've got the weight of the {cargo}. You can let the line go."
+        ],
+        "answer": [
+          "Weight's on me. That {cargo} isn't going anywhere."
+        ],
+        "commit": [
+          "Strap's off. The deck is yours.",
+          "Copy. I'm clear of the line."
+        ],
+        "own": [
+          "The {cargo} is on deck. I've got both ends of the strap.",
+          "That's the {cargo} down. You can breathe again."
+        ],
+        "ack": [
+          "Good. I'll bring the hook home.",
+          "Copy, Latch. Coming off the winch."
+        ],
+        "shared": [
+          "I'll stow the strap. You take the hook home."
+        ]
+      },
+      "after": {
+        "tow.missed": {
+          "own": [
+            "Got it on the second turn. The {cargo} is down."
+          ],
+          "shared": [
+            "Second time took. I'll hang up that strap myself."
+          ]
+        },
+        "tow.lost": {
+          "own": [
+            "Your runaway {cargo} is back on deck."
+          ],
+          "ack": [
+            "Keep that yellow strap. I don't want it back."
+          ]
+        }
+      }
+    },
+    "traffic.inbound": {
+      "label": "Tug inbound",
+      "crew": [
+        "control",
+        "tug"
+      ],
+      "fields": [
+        "berth"
+      ],
+      "priority": 0,
+      "shared": "quiet",
+      "moves": {
+        "ask": [
+          "Knuckle, is that you outside berth {berth}?",
+          "I've got a light off berth {berth}. Knuckle, is that yours?"
+        ],
+        "report": [
+          "Quay, Knuckle inbound for berth {berth}.",
+          "Quay, put the kettle on. I'm outside berth {berth}."
+        ],
+        "answer": [
+          "That's me. Same dent in the bow.",
+          "Knuckle here. Coming in light."
+        ],
+        "commit": [
+          "I'll get a deckhand down there.",
+          "I'll bring up the berth lights."
+        ],
+        "own": [
+          "Knuckle, I have you outside berth {berth}.",
+          "There you are. I've got you on the glass at berth {berth}."
+        ],
+        "ack": [
+          "That's us. I'll hold here.",
+          "Copy, Quay. Holding outside."
+        ],
+        "shared": [
+          "I'll put a hand on berth {berth} for you."
+        ]
+      }
+    },
+    "berth.held": {
+      "label": "Berth occupied",
+      "crew": [
+        "tug",
+        "control"
+      ],
+      "fields": [
+        "berth"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Quay, is that flatbed still on berth {berth}?"
+        ],
+        "report": [
+          "Hold outside berth {berth}. I've still got a flatbed across it."
+        ],
+        "answer": [
+          "Still there. Driver's looking for the keys."
+        ],
+        "commit": [
+          "I'll wait out here. Tell him to try his coat."
+        ],
+        "own": [
+          "I see the flatbed. I'll wait off berth {berth}."
+        ],
+        "ack": [
+          "Copy. I'll wave you in when it's clear."
+        ],
+        "shared": [
+          "I'll hold here until those wheels move."
+        ]
+      }
+    },
+    "berth.clear": {
+      "label": "Berth open",
+      "crew": [
+        "tug",
+        "control"
+      ],
+      "fields": [
+        "berth"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Quay, have you got a place for me yet?",
+          "Can I have berth {berth} now?"
+        ],
+        "report": [
+          "Knuckle, berth {berth} is yours. I've put the lamp on.",
+          "I've got a clear berth {berth} for you, Knuckle."
+        ],
+        "answer": [
+          "Berth {berth}. Follow the white lamp."
+        ],
+        "commit": [
+          "I see the lamp. Bringing her in.",
+          "Berth {berth}, coming in."
+        ],
+        "own": [
+          "I've got a white lamp at berth {berth}. Coming in."
+        ],
+        "ack": [
+          "I'll meet you at the rail."
+        ],
+        "shared": [
+          "I'll take berth {berth}. See you at the rail."
+        ]
+      },
+      "after": {
+        "berth.held": {
+          "report": [
+            "Flatbed's gone. Berth {berth} is yours."
+          ],
+          "answer": [
+            "Found the keys. Come on in."
+          ],
+          "own": [
+            "Flatbed's away. I'm taking berth {berth}."
+          ]
+        },
+        "berth.cargo_hold": {
+          "report": [
+            "White line's clear again. Come into berth {berth}."
+          ],
+          "answer": [
+            "Latch moved it. Berth {berth} is all yours."
+          ],
+          "own": [
+            "I see the white line again. Taking berth {berth}."
+          ]
+        }
+      }
+    },
+    "ship.docked": {
+      "label": "Collar latched",
+      "crew": [
+        "tug",
+        "deck"
+      ],
+      "fields": [
+        "berth"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Latch, did the collar take on your end?"
+        ],
+        "report": [
+          "Green on my end at berth {berth}. Collar's home.",
+          "Knuckle, I have both pins at berth {berth}."
+        ],
+        "answer": [
+          "Both pins. You can shut her down."
+        ],
+        "commit": [
+          "I've come off the stick. She's yours.",
+          "Copy both pins. I'll get the kettle."
+        ],
+        "own": [
+          "Knuckle tied in at berth {berth}. I'm shutting down."
+        ],
+        "ack": [
+          "I've put the steps out for you."
+        ],
+        "shared": [
+          "I'm shutting down at berth {berth}. Mind the step."
+        ]
+      }
+    },
+    "approach.fast": {
+      "label": "Approach waved off",
+      "crew": [
+        "tug",
+        "control"
+      ],
+      "fields": [
+        "berth"
+      ],
+      "priority": 2,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Quay, am I carrying too much speed?"
+        ],
+        "report": [
+          "Knuckle, wave off berth {berth}. I can see daylight under the stops."
+        ],
+        "answer": [
+          "Too fast for the collar. Come round again."
+        ],
+        "commit": [
+          "Going round. Save my spot."
+        ],
+        "own": [
+          "I'm too fast for berth {berth}. Going round."
+        ],
+        "ack": [
+          "Copy. The berth stays yours."
+        ],
+        "shared": [
+          "Going round berth {berth}. We'll have another go."
+        ]
+      }
+    },
+    "berth.cargo_hold": {
+      "label": "Recovered cargo blocks berth",
+      "crew": [
+        "tug",
+        "control"
+      ],
+      "fields": [
+        "cargo",
+        "berth"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Quay, what's sitting across my berth?"
+        ],
+        "report": [
+          "Hold outside berth {berth}. Your {cargo} is still across the white line."
+        ],
+        "answer": [
+          "It's the {cargo} you just brought us. Latch is rolling it clear."
+        ],
+        "commit": [
+          "I spend all shift chasing it. Now it's waiting for me."
+        ],
+        "own": [
+          "I can see my {cargo} sitting where I want to park."
+        ],
+        "ack": [
+          "Latch has a hand on it. Give us a minute."
+        ],
+        "shared": [
+          "I'll stay here until that {cargo} is out of the way."
+        ]
+      }
+    }
+  },
+  "audio": {
+    "index": "quay.clips.json"
+  }
+}

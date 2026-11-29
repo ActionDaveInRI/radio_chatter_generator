@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="desk.css"><title>Radio Chatter · Game kit</title></head>
+<body><main class="shell small-shell"><header class="mast"><div class="brand"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>Game kit</h1></div><nav><a href="./">Receiver</a><a href="examples/berth.html">Docking trial</a></nav></header>
+<section class="doc-card"><h2>Put a crew on your game's radio</h2><p>Copy the <code>radio/</code> folder into your game. It includes the receiver module, two editable dialogue packs and their voices. Your simulation supplies the events.</p><div class="actions"><a class="primary" href="radio-chatter-kit.zip" download>Download game kit</a><a class="secondary" href="examples/berth.html">Play docking trial</a></div></section>
+<section class="doc-card"><h2>Send a world event</h2><p>Load the pack at boot. Call <code>start()</code> from the player's sound or start button. Send a new fact when something changes.</p><pre>import { Radio } from './radio/radio.js';
+
+const radio = await Radio.load('./radio/packs/quay.radio.json');
+startButton.addEventListener('click', () =&gt; radio.start());
+
+function onTowLost(cargo) {
+  radio.send({
+    v: 1, event: 'tow.lost', thread: 'knuckle-tow',
+    data: { cargo }, witnesses: ['deck'], cue: true
+  });
+}</pre><p><code>witnesses</code> names the crew who can see the fact. <code>cue</code> tells the operator they have a reason to ask. Use the same <code>thread</code> when the load is recovered, so the crew can refer back to it.</p></section>
+<section class="doc-card"><h2>Listen on an event bus</h2><pre>const unbind = radio.connect(gameEvents);
+
+gameEvents.dispatchEvent(new CustomEvent('radio:event', {
+  detail: { v: 1, event: 'tow.secured', thread: 'knuckle-tow',
+    data: { cargo: 'cable drum' }, witnesses: ['deck'] }
+}));
+
+radio.addEventListener('transmission', ({ detail }) =&gt; {
+  showSubtitle(detail.speaker, detail.text);
+});</pre><p>The ZIP includes the event reference, source for the docking trial and the voice-rendering script.</p><a href="https://github.com/ActionDaveInRI/radio_chatter_generator/blob/main/README.md">Read the full integration guide</a></section></main></body></html>

@@ -1,0 +1,338 @@
+{
+  "format": "radio-chatter-pack/1",
+  "id": "strait",
+  "title": "South Strait",
+  "channel": "11",
+  "region": "Coastal flight tests",
+  "speakers": {
+    "pilot": {
+      "name": "Kite",
+      "role": "Test pilot",
+      "voice": "slt"
+    },
+    "wing": {
+      "name": "Morrow",
+      "role": "Chase pilot",
+      "voice": "awb"
+    },
+    "tower": {
+      "name": "Breakwater",
+      "role": "Tower",
+      "voice": "rms"
+    }
+  },
+  "slots": {
+    "side": [
+      "left",
+      "right"
+    ],
+    "mark": [
+      "yellow crane",
+      "ferry slip",
+      "sea wall"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "heat",
+      "title": "Hot drive",
+      "fields": [
+        "side"
+      ],
+      "steps": [
+        "drive.hot",
+        [
+          "drive.lingers",
+          null
+        ],
+        "drive.cool"
+      ]
+    },
+    {
+      "id": "mist",
+      "title": "Sea mist",
+      "fields": [
+        "mark"
+      ],
+      "steps": [
+        "visual.lost",
+        [
+          "visual.hint",
+          null
+        ],
+        "visual.back"
+      ]
+    }
+  ],
+  "events": {
+    "drive.hot": {
+      "label": "Drive temperature rising",
+      "crew": [
+        "pilot",
+        "wing"
+      ],
+      "fields": [
+        "side"
+      ],
+      "priority": 2,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Morrow, can you see my {side} pack? I've got a hot light.",
+          "What does my {side} pack look like from out there?"
+        ],
+        "report": [
+          "Kite, your {side} pack is painting a white line across the bay.",
+          "Kite, there's a white trail off your {side} side."
+        ],
+        "answer": [
+          "White vapor on the {side}. I can see it from here."
+        ],
+        "commit": [
+          "Coming out of boost. Stay where you can see me.",
+          "I'll ease it back. Call me if that trail changes."
+        ],
+        "own": [
+          "Morrow, my {side} drive just lit the hot lamp. Coming out of boost."
+        ],
+        "ack": [
+          "I'm off your shoulder. I'll watch the trail."
+        ],
+        "shared": [
+          "I'll ease off. Keep one eye on my {side} pack."
+        ]
+      }
+    },
+    "drive.lingers": {
+      "label": "Heat persists",
+      "crew": [
+        "wing",
+        "pilot"
+      ],
+      "fields": [
+        "side"
+      ],
+      "priority": 1,
+      "shared": "quiet",
+      "moves": {
+        "ask": [
+          "Kite, what's the needle doing now?"
+        ],
+        "report": [
+          "Still climbing on the {side}. I'm already off boost."
+        ],
+        "answer": [
+          "Needle hasn't moved. I think the gauge is sticking."
+        ],
+        "commit": [
+          "I'll stay on your shoulder until it drops."
+        ],
+        "own": [
+          "Kite, that trail's hanging on. I'll stay with you."
+        ],
+        "ack": [
+          "Stay in sight. I'm watching the needle."
+        ],
+        "shared": [
+          "I'll stay close for another minute."
+        ]
+      }
+    },
+    "drive.cool": {
+      "label": "Drive cooling",
+      "crew": [
+        "pilot",
+        "wing"
+      ],
+      "fields": [
+        "side"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "How's that trail looking now?"
+        ],
+        "report": [
+          "Kite, your {side} pack has stopped trailing vapor."
+        ],
+        "answer": [
+          "Clear behind you. I can see both nozzles again."
+        ],
+        "commit": [
+          "Needle's coming back. I'll take the long way home."
+        ],
+        "own": [
+          "Temperature's back in the white on the {side}. That'll do."
+        ],
+        "ack": [
+          "Clear from here, too. Nice and boring."
+        ],
+        "shared": [
+          "I'll log the {side} drive when we get in."
+        ]
+      },
+      "after": {
+        "drive.lingers": {
+          "own": [
+            "There it goes. Needle finally moved on the {side} side."
+          ],
+          "shared": [
+            "I'll put that sticky needle in the book."
+          ]
+        }
+      }
+    },
+    "visual.lost": {
+      "label": "Flight lost in sea mist",
+      "crew": [
+        "tower",
+        "wing"
+      ],
+      "fields": [
+        "mark"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Morrow, my glass just went gray. Where's Kite?"
+        ],
+        "report": [
+          "Breakwater, I lost Kite in the mist at the {mark}."
+        ],
+        "answer": [
+          "Last I saw was the wash off the {mark}. The suit's gone into mist."
+        ],
+        "commit": [
+          "I'll keep the harbor lights on.",
+          "I'll put the beacon on for both of you."
+        ],
+        "own": [
+          "I lost both suits at the {mark}. I've put the beacon on."
+        ],
+        "ack": [
+          "I can see the beacon. Still looking for Kite."
+        ],
+        "shared": [
+          "I'll keep the beacon on until you see each other."
+        ]
+      }
+    },
+    "visual.hint": {
+      "label": "Water disturbance spotted",
+      "crew": [
+        "wing",
+        "pilot"
+      ],
+      "fields": [
+        "mark"
+      ],
+      "priority": 0,
+      "shared": "quiet",
+      "moves": {
+        "ask": [
+          "Kite, is that your wash by the {mark}?"
+        ],
+        "report": [
+          "Morrow, look at the water by the {mark}. That's me."
+        ],
+        "answer": [
+          "That's my wash. I'm just above it."
+        ],
+        "commit": [
+          "I see the water moving. Hold that heading a moment."
+        ],
+        "own": [
+          "I see your wash by the {mark}. Still can't see the suit."
+        ],
+        "ack": [
+          "That's close enough. I'm just above it."
+        ],
+        "shared": [
+          "Hold there. I can follow the ripple."
+        ]
+      }
+    },
+    "visual.back": {
+      "label": "Wing back in sight",
+      "crew": [
+        "wing",
+        "pilot"
+      ],
+      "fields": [
+        "mark"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Kite, show me a light."
+        ],
+        "report": [
+          "Morrow, look up from the {mark}. I'm right above you."
+        ],
+        "answer": [
+          "Look high. Waggling my lamp now."
+        ],
+        "commit": [
+          "Got you. That green lamp did it."
+        ],
+        "own": [
+          "There you are. I can see your shoulders above the {mark}."
+        ],
+        "ack": [
+          "I had you the whole time. You have a very bright roof."
+        ],
+        "shared": [
+          "Together again. I'll call Breakwater."
+        ]
+      },
+      "after": {
+        "visual.hint": {
+          "own": [
+            "Followed the wash right up to your heels. There you are."
+          ]
+        }
+      }
+    },
+    "flight.recalled": {
+      "label": "Test flight recalled",
+      "crew": [
+        "pilot",
+        "tower"
+      ],
+      "fields": [
+        "side"
+      ],
+      "priority": 1,
+      "shared": "coordinate",
+      "moves": {
+        "ask": [
+          "Breakwater, same {side} lamp again. Do you still want the last pass?"
+        ],
+        "report": [
+          "Kite, that's twice on the {side} pack. Bring it back while the paint's still on it."
+        ],
+        "answer": [
+          "Leave the last pass for tomorrow. I'll tell the hangar."
+        ],
+        "commit": [
+          "Skipping the last pass. I'll meet you at the hangar."
+        ],
+        "own": [
+          "Same {side} lamp, second run. I'm bringing it home."
+        ],
+        "ack": [
+          "Copy. I'll leave the board up for the fitters."
+        ],
+        "shared": [
+          "We'll leave the last pass for another day. Coming home."
+        ]
+      }
+    }
+  },
+  "audio": {
+    "index": "strait.clips.json"
+  }
+}
