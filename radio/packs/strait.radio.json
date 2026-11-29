@@ -8,17 +8,20 @@
     "pilot": {
       "name": "Kite",
       "role": "Test pilot",
-      "voice": "slt"
+      "voice": "Vivian",
+      "direction": "A focused test pilot in a cramped cockpit. Light, quick delivery, thinking while speaking. Keep the side and the instrument reading clear."
     },
     "wing": {
       "name": "Morrow",
       "role": "Chase pilot",
-      "voice": "awb"
+      "voice": "Uncle_Fu",
+      "direction": "A seasoned chase pilot with a low, patient speaking voice. You're looking through the canopy as you talk. Give observations room to land."
     },
     "tower": {
       "name": "Breakwater",
       "role": "Tower",
-      "voice": "rms"
+      "voice": "Sohee",
+      "direction": "A flight director who knows both pilots by voice. Even pace, quiet authority. Deliver instructions personally, with a clean finish."
     }
   },
   "slots": {
@@ -333,6 +336,7 @@
     }
   },
   "audio": {
-    "index": "strait.clips.json"
+    "index": "strait.studio.clips.json",
+    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice"
   }
 }

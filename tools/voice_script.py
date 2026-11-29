@@ -9,14 +9,6 @@ import re
 PACKS = Path(__file__).resolve().parents[1] / "radio" / "packs"
 OWNER = {"ask", "commit", "own", "shared"}
 ENGINE = "qwen-1.7b"
-CAST = {
-    "tug": ("Aiden", "An experienced tug driver with a dry, low conversational delivery. You know the deckhand well. Let the more casual words run together."),
-    "deck": ("Ryan", "A hands-on deckhand talking to a familiar partner. Forward, alert, a little winded from moving. Land the concrete detail and get off the mic."),
-    "control": ("Serena", "A harbor dispatcher near the end of shift. Warm, steady middle register. Let the berth number or obstacle carry the weight of the sentence."),
-    "pilot": ("Vivian", "A focused test pilot in a cramped cockpit. Light, quick delivery, thinking while speaking. Keep the side and the instrument reading clear."),
-    "wing": ("Uncle_Fu", "A seasoned chase pilot with a low, patient speaking voice. You're looking through the canopy as you talk. Give observations room to land."),
-    "tower": ("Sohee", "A flight director who knows both pilots by voice. Even pace, quiet authority. Deliver instructions personally, with a clean finish."),
-}
 ACT = {
     "ask": "You genuinely need an answer. Give the question a small lift and leave room for a reply.",
     "report": "Catch your partner's attention, then tell them the single thing you just saw.",
@@ -53,7 +45,8 @@ def takes():
                             if (who, text) in seen:
                                 continue
                             seen.add((who, text))
-                            voice, character_note = CAST[who]
+                            speaker = pack["speakers"][who]
+                            voice, character_note = speaker["voice"], speaker["direction"]
                             direction = character_note + " " + ACT[move]
                             if beat["priority"] == 2:
                                 direction += " This is time-sensitive. Tighten the pace, keep your voice level."

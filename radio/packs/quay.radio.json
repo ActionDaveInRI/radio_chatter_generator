@@ -8,17 +8,20 @@
     "tug": {
       "name": "Knuckle",
       "role": "Tug pilot",
-      "voice": "awb"
+      "voice": "Aiden",
+      "direction": "An experienced tug driver with a dry, low conversational delivery. You know the deckhand well. Let the more casual words run together."
     },
     "deck": {
       "name": "Latch",
       "role": "Deckhand",
-      "voice": "rms"
+      "voice": "Ryan",
+      "direction": "A hands-on deckhand talking to a familiar partner. Forward, alert, a little winded from moving. Land the concrete detail and get off the mic."
     },
     "control": {
       "name": "Quay",
       "role": "Harbor control",
-      "voice": "slt"
+      "voice": "Serena",
+      "direction": "A harbor dispatcher near the end of shift. Warm, steady middle register. Let the berth number or obstacle carry the weight of the sentence."
     }
   },
   "slots": {
@@ -450,6 +453,7 @@
     }
   },
   "audio": {
-    "index": "quay.clips.json"
+    "index": "quay.studio.clips.json",
+    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice"
   }
 }
