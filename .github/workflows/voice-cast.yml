@@ -1,0 +1,56 @@
+name: Build radio voice cast
+
+on:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: Render the full cast after auditioning
+        type: boolean
+        default: false
+  push:
+    branches: [studio-voice-audition, studio-voice-production]
+    paths:
+      - '.github/workflows/voice-cast.yml'
+      - 'tools/voice_script.py'
+      - 'tools/render_cpu.py'
+      - 'radio/packs/*.radio.json'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: ${{ fromJSON((inputs.production || github.ref_name == 'studio-voice-production') && '[1,2,3,4,5,6]' || '[0]') }}
+    env:
+      SPEECH_NO_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned CPU renderer and voice model
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 --silent --show-error -o speech.zip https://github.com/nyosegawa/speech.cpp/releases/download/v0.11.3/speech-0.11.3-linux-x64-cpu.zip
+          echo 'd81f9fb74fe585efb6a4e03ae1e55fe8e9fa81f30ed38311583b5f8953993c15  speech.zip' | sha256sum -c -
+          unzip -q speech.zip -d speech-bin
+          exe="$(find "$RUNNER_TEMP/speech-bin" -type f -name speech -print -quit)"
+          test -n "$exe"
+          chmod +x "$exe"
+          echo "SPEECH_BIN=$exe" >> "$GITHUB_ENV"
+          curl -fL --retry 2 --silent --show-error -o cast.gguf https://huggingface.co/sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/resolve/a72e6c6575d67652488cdffc1c863215a9899978/Qwen3-TTS-12Hz-1.7B-CustomVoice-Q8_0.gguf
+          echo '1bc0ef69547c003507b6536639a6080c8856382f4d0963b15d4475528330592d  cast.gguf' | sha256sum -c -
+      - name: Record directed takes at 24 kHz
+        run: python3 tools/render_cpu.py "$SPEECH_BIN" "$RUNNER_TEMP/cast.gguf" recordings --batch "${{ matrix.batch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radio-cast-${{ matrix.batch }}
+          path: recordings/*.wav
+          if-no-files-found: error
+          retention-days: 3
