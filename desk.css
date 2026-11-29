@@ -582,8 +582,23 @@ footer {
   padding-top:14px;
   border-top:1px solid #353936;
 }
-footer a {
+footer a,.cast-button {
   font-size:.81rem;
+}
+.cast-button {
+  padding:4px 0;
+  border:0;
+  background:transparent;
+  color:var(--amber);
+  font-family:inherit;
+  font-weight:540;
+  cursor:pointer;
+}
+.cast-button:is(:hover,:focus-visible) {
+  text-decoration:underline;
+}
+footer {
+  flex-wrap:wrap;
 }
 .doc-card {
   line-height:1.55;

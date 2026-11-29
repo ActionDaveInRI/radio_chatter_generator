@@ -2,7 +2,7 @@
 
 A two-way radio for browser games and a standalone receiver for listening to an orbital salvage crew or a coastal flight test. The desk simulates a working shift. In a game, your simulation owns the facts and sends them to the receiver.
 
-[Open the receiver](https://actiondaveinri.github.io/radio_chatter_generator/) · [Hear the cast](https://actiondaveinri.github.io/radio_chatter_generator/cast-audition.mp3) · [Play the docking trial](https://actiondaveinri.github.io/radio_chatter_generator/examples/berth.html) · [Download the game kit](https://actiondaveinri.github.io/radio_chatter_generator/radio-chatter-kit.zip) · [Original experiments](https://actiondaveinri.github.io/radio_chatter_generator/versions/)
+[Open the receiver](https://actiondaveinri.github.io/radio_chatter_generator/) · [Hear the cast](https://actiondaveinri.github.io/radio_chatter_generator/#cast) · [Play the docking trial](https://actiondaveinri.github.io/radio_chatter_generator/examples/berth.html) · [Download the game kit](https://actiondaveinri.github.io/radio_chatter_generator/radio-chatter-kit.zip) · [Original experiments](https://actiondaveinri.github.io/radio_chatter_generator/versions/)
 
 ## Run it
 

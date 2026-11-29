@@ -17,7 +17,13 @@ async def main():
         await page.goto(base)
         await page.locator('#auto').uncheck()
         await page.locator('#view').select_option('ask')
+        await page.get_by_role('button',name='Hear the cast').click()
+        await page.wait_for_function("document.querySelector('#cast-recording').currentTime > 0.12 && !document.querySelector('#cast-recording').paused")
+        assert 27 < await page.locator('#cast-recording').evaluate('(audio) => audio.duration') < 29
+        assert await page.get_by_role('button',name='Pause cast audition').get_attribute('aria-pressed') == 'true'
         await page.get_by_role('button',name='Open receiver').click()
+        assert await page.locator('#cast-recording').evaluate('(audio) => audio.paused')
+        print('Cast audition played for real and yielded cleanly to the receiver.')
         await page.get_by_role('button',name='Loose cargo').click()
         await page.wait_for_function("document.querySelector('#audio-mode').textContent === 'Studio voice'")
         print('Cinder Quay:',await page.locator('#speaker').inner_text(),await page.locator('#line').inner_text())

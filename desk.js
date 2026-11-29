@@ -4,6 +4,7 @@ import { Traffic } from './traffic.js';
 const $ = id => document.getElementById(id);
 const presets = [...document.querySelectorAll('[data-pack]')];
 const clock = performance.now();
+const reel = $('cast-recording');
 let radio, traffic, context, selected = '', revision = 0, live = false, activeLine = null;
 try { const Context = window.AudioContext || window.webkitAudioContext; if (Context) context = new Context(); } catch {}
 try {
@@ -74,6 +75,7 @@ function situation(info) {
   $('perspective').textContent = names.length ? 'In sight of ' + names.join(' and ') + '.' : 'The crew has lost visual contact.';
 }
 function openReceiver(autoStart = true) {
+  reel.pause();
   live = true;
   context?.resume().catch(() => {});
   if (!radio) return;
@@ -167,6 +169,21 @@ async function tune(id) {
     $('line').textContent = error.message;
   }
 }
+function showReelState() {
+  const playing = !reel.paused && !reel.ended;
+  $('cast').setAttribute('aria-pressed', String(playing));
+  $('cast').textContent = playing ? 'Pause cast audition' :
+    reel.currentTime > 0 && !reel.ended ? 'Resume cast audition' : 'Hear the cast · 0:28';
+}
+for (const event of ['play','pause','ended']) reel.addEventListener(event, showReelState);
+$('cast').addEventListener('click', async () => {
+  if (!reel.paused) { reel.pause(); return; }
+  if (live) closeReceiver();
+  if (reel.error) reel.load();
+  reel.volume = Number($('volume').value) / 100;
+  try { await reel.play(); }
+  catch { $('cast').textContent = 'Retry cast audition'; }
+});
 $('power').addEventListener('click', () => {
   if (!radio) { live = true; context?.resume().catch(() => {}); tune(selected); }
   else if (live) closeReceiver();
@@ -181,6 +198,7 @@ for (const preset of presets) preset.addEventListener('click', () => {
 $('volume').addEventListener('input', () => {
   $('volume-readout').textContent = $('volume').value+'%';
   radio?.setVolume(Number($('volume').value)/100);
+  reel.volume = Number($('volume').value)/100;
   save();
 });
 $('auto').addEventListener('change', () => { traffic?.setAuto($('auto').checked); save(); });
@@ -218,6 +236,6 @@ function paintScope() {
 }
 new ResizeObserver(paintScope).observe(canvas);
 document.addEventListener('visibilitychange',paintScope);
-window.addEventListener('pagehide',() => { closeReceiver(); });
+window.addEventListener('pagehide',() => { reel.pause(); closeReceiver(); });
 $('volume-readout').textContent=$('volume').value+'%';
 tune('quay');
