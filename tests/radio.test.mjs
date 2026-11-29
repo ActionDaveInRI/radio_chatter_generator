@@ -121,6 +121,24 @@ test('caption output starts if the environment has no audio context or device vo
   assert.equal(mode,'Captions');
   sound.dispose();
 });
+test('a temporary bank failure can recover on the next radio call',async () => {
+  // A data URL isolates the fetch; the decoder rejects just the first attempt.
+  const key = 'deck|Both pins.';
+  const data = 'data:application/octet-stream;base64,AQ==';
+  const buffer = {duration:1};
+  let attempts = 0;
+  const context = {async decodeAudioData() {
+    if (++attempts === 1) throw new Error('decoder busy');
+    return buffer;
+  }};
+  const sound = new VoiceOutput(withoutAudio(pack),base,{context,nativeSpeech:false});
+  sound.index = Promise.resolve(new Map([[key,{path:data,range:[0,1]}]]));
+  assert.equal(await sound.lookup(key),null);
+  assert.equal((await sound.lookup(key)).buffer,buffer);
+  assert.equal((await sound.lookup(key)).buffer,buffer);
+  assert.equal(attempts,2);
+  sound.dispose();
+});
 test('both packs cover every authored move and rendered slot combination with real audio',async () => {
   for (const p of [pack,flightPack]) {
     validatePack(p);

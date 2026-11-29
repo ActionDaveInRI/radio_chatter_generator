@@ -1,0 +1,103 @@
+name: Build radio voice cast
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Choose what to record
+        type: choice
+        options: [audition, production, pickups, role]
+        default: audition
+      role:
+        description: Speaker ID for a role session
+        default: control
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CAST_SCOPE: ${{ inputs.scope || 'role' }}
+  CAST_ROLE: ${{ inputs.role || 'control' }}
+
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      batches: ${{ steps.matrix.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: matrix
+        run: |
+          python3 - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, 'tools')
+          from voice_script import jobs, pickups, takes
+          rows = takes()
+          scope = os.environ['CAST_SCOPE']
+          if scope == 'production':
+              selected = list(range(1, len(list(jobs(rows))) + 1))
+          elif scope == 'role':
+              chosen = [r for r in rows if r[2] == os.environ['CAST_ROLE']]
+              if not chosen:
+                  raise SystemExit('Unknown role; enter a speaker ID from the pack.')
+              selected = list(range(1, len(list(jobs(chosen, 8))) + 1))
+          elif scope == 'pickups':
+              selected = [-i for i in range(1, len(list(jobs(pickups(rows), 8))) + 1)]
+              if not selected:
+                  raise SystemExit('No pickup direction in the project packs.')
+          else:
+              selected = [0]
+          print('batches=' + json.dumps(selected))
+          PYTHON
+  render:
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: ${{ fromJSON(needs.select.outputs.batches) }}
+    env:
+      SPEECH_NO_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned CPU renderer and voice model
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 --silent --show-error -o speech.zip https://github.com/nyosegawa/speech.cpp/releases/download/v0.11.3/speech-0.11.3-linux-x64-cpu.zip
+          echo 'd81f9fb74fe585efb6a4e03ae1e55fe8e9fa81f30ed38311583b5f8953993c15  speech.zip' | sha256sum -c -
+          unzip -q speech.zip -d speech-bin
+          exe="$(find "$RUNNER_TEMP/speech-bin" -type f -name speech -print -quit)"
+          test -n "$exe"
+          chmod +x "$exe"
+          echo "SPEECH_BIN=$exe" >> "$GITHUB_ENV"
+          curl -fL --retry 2 --silent --show-error -o cast.gguf https://huggingface.co/sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/resolve/a72e6c6575d67652488cdffc1c863215a9899978/Qwen3-TTS-12Hz-1.7B-CustomVoice-Q8_0.gguf
+          echo '1bc0ef69547c003507b6536639a6080c8856382f4d0963b15d4475528330592d  cast.gguf' | sha256sum -c -
+      - name: Record directed takes at 24 kHz
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          extra=()
+          if [ "$CAST_SCOPE" = role ]; then extra+=(--role "$CAST_ROLE"); fi
+          python3 tools/render_cpu.py "$SPEECH_BIN" "$RUNNER_TEMP/cast.gguf" recordings --batch "$BATCH" "${extra[@]}"
+      - name: Transcribe performances for casting review
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --silent --show-error -o "$RUNNER_TEMP/asr.gguf" https://huggingface.co/sakasegawa/Qwen3-ASR-0.6B-GGUF/resolve/ee78f8709547f39bea3b924a16c72403826cac92/Qwen3-ASR-0.6B-Q8_0.gguf
+          (cd "$RUNNER_TEMP" && echo '416e10c15b4a3d9002bd337d18fc450233fdf68502b6e10d1379d2789838afd0  asr.gguf' | sha256sum -c -)
+          python3 tools/check_readings.py "$SPEECH_BIN" "$RUNNER_TEMP/asr.gguf" recordings "recordings/readings-${{ matrix.batch }}.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: radio-cast-${{ matrix.batch }}
+          path: recordings/
+          if-no-files-found: error
+          retention-days: 3

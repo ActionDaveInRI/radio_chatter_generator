@@ -1,0 +1,28 @@
+name: Check the release in Chromium
+on:
+  push:
+    branches: [studio-release-check]
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the browser test driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/radio-qa"
+          "$RUNNER_TEMP/radio-qa/bin/pip" -q install playwright==1.55.0
+          if command -v google-chrome >/dev/null; then
+            echo "RADIO_TEST_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            "$RUNNER_TEMP/radio-qa/bin/playwright" install chromium
+          fi
+      - name: Play both packed channels and the embedded docking trial
+        run: |
+          python3 -m http.server 8914 --bind 127.0.0.1 > "$RUNNER_TEMP/radio-http.log" 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          "$RUNNER_TEMP/radio-qa/bin/python" tests/studio-playback.py http://127.0.0.1:8914/

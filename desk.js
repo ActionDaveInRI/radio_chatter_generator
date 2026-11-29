@@ -94,18 +94,19 @@ function closeReceiver() {
   standby();
 }
 function attach(current) {
+  const displayMode = mode => mode === 'Voice pack' && current.pack.audio?.engine ? 'Studio voice' : mode;
   current.addEventListener('transmission', ({detail}) => {
     if (current !== radio || !live) return;
     activeLine = detail;
     setLamp('Receiving','rx');
-    $('audio-mode').textContent = detail.mode;
+    $('audio-mode').textContent = displayMode(detail.mode);
     $('speaker').textContent = detail.speaker + ' / ' + current.pack.speakers[detail.who].role;
     $('line').textContent = detail.text;
     logLine(detail);
     paintScope();
   });
   current.addEventListener('output', ({detail}) => {
-    if (current === radio && live) $('audio-mode').textContent = detail.mode;
+    if (current === radio && live) $('audio-mode').textContent = displayMode(detail.mode);
   });
   current.addEventListener('lineend', () => {
     if (current !== radio || !live) return;
@@ -138,7 +139,7 @@ async function tune(id) {
   standby();
   setLamp('Tuning');
   try {
-    const current = await Radio.load('./radio/packs/' + id + '.radio.json', { context, volume:Number($('volume').value)/100 });
+    const current = await Radio.load('./radio/packs/' + id + '.radio.json?cast=studio1', { context, volume:Number($('volume').value)/100 });
     if (ticket !== revision) { current.dispose(); return; }
     radio = current;
     attach(radio);
