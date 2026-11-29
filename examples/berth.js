@@ -97,7 +97,7 @@ function caption(detail) {
   $('captions').scrollTop=$('captions').scrollHeight;
 }
 try {
-  radio=await Radio.load('../radio/packs/quay.radio.json');
+  radio=await Radio.load('../radio/packs/quay.radio.json?cast=studio1');
   radio.connect(events);
   radio.addEventListener('transmission',e=>caption(e.detail));
   $('launch').disabled=false;

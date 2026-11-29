@@ -2,7 +2,7 @@
 
 A two-way radio for browser games and a standalone receiver for listening to an orbital salvage crew or a coastal flight test. The desk simulates a working shift. In a game, your simulation owns the facts and sends them to the receiver.
 
-[Open the receiver](https://actiondaveinri.github.io/radio_chatter_generator/) · [Play the docking trial](https://actiondaveinri.github.io/radio_chatter_generator/examples/berth.html) · [Download the game kit](https://actiondaveinri.github.io/radio_chatter_generator/radio-chatter-kit.zip) · [Original experiments](https://actiondaveinri.github.io/radio_chatter_generator/versions/)
+[Open the receiver](https://actiondaveinri.github.io/radio_chatter_generator/) · [Hear the cast](https://actiondaveinri.github.io/radio_chatter_generator/cast-audition.mp3) · [Play the docking trial](https://actiondaveinri.github.io/radio_chatter_generator/examples/berth.html) · [Download the game kit](https://actiondaveinri.github.io/radio_chatter_generator/radio-chatter-kit.zip) · [Original experiments](https://actiondaveinri.github.io/radio_chatter_generator/versions/)
 
 ## Run it
 
@@ -86,6 +86,31 @@ The starter packs include prerecorded values for cargo (cable drum, pump housing
 
 Copy a `*.radio.json` file. Set `format` to `radio-chatter-pack/1`, define the cast in `speakers`, and add event entries. Each event defines a two-role `crew`, required `fields`, `priority` (0–2), a `shared` policy (`quiet` or `coordinate`) and phrase alternatives per conversational move. The operator voices `ask`, `commit`, `own` and `shared`. The observer voices `report`, `answer` and `ack`. Put field names inside braces. Optional `after` entries replace moves when a specific fact immediately preceded this one on the same thread. `slots` enumerates values to pre-voice. `scenarios` drives the standalone desk. The docking example uses only real game events.
 
-To use new text right away, omit `audio` or let unmatched text use the fallback. To generate MP3 takes, set `audio.index` to a local clip index filename and run `python3 tools/render_voices.py quay` with the new pack ID in place of `quay`. Rendering uses the CMU Flite voices distributed with an FFmpeg build containing `flite` and `libmp3lame`. An index maps each MP3 bank to its `speaker|rendered text` entries, each holding a start time and duration in seconds. Studio recordings can use the same index. The player fetches banks on demand and caches two decoded banks.
+## Record and replace voices
 
-Run `node --test tests/*.test.mjs` for the incident, scheduling and pack checks. Run `python3 tools/package_kit.py` to refresh the downloadable kit after editing the project.
+Both starter packs use Qwen3-TTS 1.7B CustomVoice, the directed model in Smart Voice Workshop. The shipped takes were rendered with its Q8 speech.cpp port. Each character has a fixed speaker and a performance direction in the pack. Each line adds a cue for what the speaker is doing, such as spotting a loose strap or calling off a flight. A short handset click and a gentle filter leave breath, consonants and pauses audible. The receiver plays the finished mono recordings offline.
+
+| Channel | Character | Studio speaker |
+| --- | --- | --- |
+| Cinder Quay | Knuckle, tug pilot | Aiden |
+| Cinder Quay | Latch, deckhand | Ryan |
+| Cinder Quay | Quay, harbor control | Eric |
+| South Strait | Kite, test pilot | Vivian |
+| South Strait | Morrow, chase pilot | Uncle_Fu |
+| South Strait | Breakwater, tower | Sohee |
+
+The downloadable kit contains a seven-line audition, six full-cast job files and smaller pickup sessions under `studio/`. In the **Smart Voice Workshop desktop** choose **Open job file** to start one. Each JSON file carries the dialogue, character, direction, voice and seed. Export WAV batches when you want to replace recordings in the game. The browser game itself runs without the workshop or a model download.
+
+After editing dialogue, slots or cast directions, generate matching studio jobs. Then master the exported WAV ZIPs with Python 3 and FFmpeg. Add `--pack quay` to both commands to work on a single channel.
+
+```sh
+python3 tools/voice_script.py studio-jobs
+python3 tools/render_voices.py path/to/completed-exports
+python3 tools/package_kit.py
+```
+
+To audition both starter channels with just seven recordings, use `python3 tools/render_voices.py path/to/audition.zip --audition --output listen`. This writes `listen/cast-audition.mp3`. To direct an individual retake, add a `speaker|line` entry under the pack’s `audio.pickups`. It accepts a performance `direction`, a `seed` and an optional `spoken` pronunciation. A key can also use the authored slot template. A full build checks the workshop export against the script and writes content-addressed MP3 banks plus their indices. Each index maps a bank to its `speaker|rendered text` entries and their start times and durations in seconds. The player fetches banks on demand and caches two decoded banks. New or out-of-vocabulary text can still use the optional device-speech fallback.
+
+The repository also has a manual **Build radio voice cast** workflow. Its default job records the audition. Choose **production** for the full cast, **pickups** for marked lines, or **role** and a speaker ID to recast one actor. It exports 24 kHz WAVs and a transcription report for review. Run `node --test tests/*.test.mjs` to check game behavior and take coverage.
+
+[Smart Voice Workshop](https://smart-voice-workshop.x-nihilo.chatgpt.site/) · [Qwen3-TTS CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) · [speech.cpp](https://github.com/nyosegawa/speech.cpp)

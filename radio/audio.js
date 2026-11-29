@@ -109,6 +109,7 @@ export class VoiceOutput {
     this.buffers.delete(entry.path);
     this.buffers.set(entry.path, pending);
     const buffer = await pending;
+    if (!buffer && this.buffers.get(entry.path) === pending) this.buffers.delete(entry.path);
     return buffer ? { buffer, clip: entry.range } : null;
   }
 
