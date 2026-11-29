@@ -9,13 +9,22 @@ import subprocess
 
 from voice_script import takes
 
+NEGATIVE = {"no", "not", "never", "nothing", "hasnt", "havent", "hadnt", "isnt", "arent",
+            "cant", "wont", "dont", "doesnt", "didnt", "wasnt", "wouldnt", "couldnt", "shouldnt"}
+
 def words(text):
     # Transcription commonly spells call signs, numbers and nautical homophones differently.
     s = text.lower().replace("’", "'").replace("'", "").replace("-", " ")
     aliases = {"2":"two", "4":"four", "6":"six", "berth":"birth", "buoy":"boy", "knuckles":"knuckle",
                "mauro":"morrow", "moro":"morrow", "tomorrows":"tomorrow", "vapour":"vapor", "grey":"gray", "tow":"toe",
                "quay":"key"}
-    return [aliases.get(w, w) for w in re.findall(r"[a-z]+|\d+", s)]
+    for spaced in ("flat bed", "sea wall", "deck hand", "break water"):
+        s = s.replace(spaced, spaced.replace(" ", ""))
+    result = [aliases.get(w, w) for w in re.findall(r"[a-z]+|\d+", s)]
+    for i in range(1, len(result)):
+        if result[i-1] in {"birth", "number", "dock"}:
+            result[i] = {"too": "two", "to": "two", "for": "four"}.get(result[i], result[i])
+    return result
 
 def main():
     parser = ArgumentParser(description=__doc__)
@@ -42,10 +51,7 @@ def main():
         # A line about the left pack should not turn into a line about the right one.
         critical = {"left","right","two","four","six"}
         fact_diff = (Counter(w for w in a if w in critical) != Counter(w for w in b if w in critical))
-        def negative(phrase):
-            return any(w in {"no", "not", "never", "nothing"} or w.endswith("nt") and w in
-                       {"hasnt", "havent", "hadnt", "isnt", "arent", "cant", "wont", "dont", "doesnt", "didnt", "wasnt", "wouldnt"} for w in phrase)
-        sign_diff = negative(a) != negative(b)
+        sign_diff = bool(NEGATIVE.intersection(a)) != bool(NEGATIVE.intersection(b))
         missed_name = a and a[0] in {"morrow","kite","knuckle","latch","key","breakwater"} and a[0] not in b[:2]
         score = SequenceMatcher(None, a, b, autojunk=False).ratio()
         reads[ident] = dict(text=ref, transcript=heard, word_match=round(score,3), check=bool(score < .82 or fact_diff or sign_diff or missed_name))

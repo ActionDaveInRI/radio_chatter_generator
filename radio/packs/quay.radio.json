@@ -321,7 +321,7 @@
       "after": {
         "berth.held": {
           "report": [
-            "Flatbed's gone. You can have number {berth}."
+            "Flatbed's gone. Number {berth} is open."
           ],
           "answer": [
             "Found the keys. Come on in."
@@ -486,7 +486,7 @@
       "control|Latch hauled it away. Number {berth} is all yours.": {
         "direction": "A short, practical call. Make the first word clear before you add the detail."
       },
-      "control|Flatbed's gone. You can have number {berth}.": {
+      "control|Flatbed's gone. Number {berth} is open.": {
         "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
       },
       "control|Go around, Knuckle. I can see daylight under the stops at number {berth}.": {
