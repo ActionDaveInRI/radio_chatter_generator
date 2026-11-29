@@ -4,21 +4,22 @@ from pathlib import Path
 import subprocess
 import wave
 
-from voice_script import audition, jobs, takes
+from voice_script import audition, jobs, pickups, takes
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("speech", type=Path)
     parser.add_argument("model", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--batch", type=int, default=0, help="0 for audition or 1–6 for a full-cast batch")
+    parser.add_argument("--batch", type=int, default=0, help="0 for audition; positive for production batches, negative for pickups")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
     rows = takes()
     batches = list(jobs(rows))
-    if not 0 <= args.batch <= len(batches):
+    selected = list(jobs(pickups(rows), max_lines=8)) if args.batch < 0 else batches
+    if abs(args.batch) > len(selected):
         parser.error("batch out of range")
-    lines = batches[args.batch - 1]["lines"] if args.batch else [r[-1] for r in audition(rows)]
+    lines = selected[abs(args.batch) - 1]["lines"] if args.batch else [r[-1] for r in audition(rows)]
     args.output.mkdir(parents=True, exist_ok=True)
     for nr, line in enumerate(lines, 1):
         path = args.output / (line["id"] + ".wav")

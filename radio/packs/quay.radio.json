@@ -168,7 +168,7 @@
           "I've got the weight of the {cargo}. You can let the line go."
         ],
         "answer": [
-          "Weight's on me. That {cargo} isn't going anywhere."
+          "I've got the weight. That {cargo} isn't going anywhere."
         ],
         "commit": [
           "Strap's off. The deck is yours.",
@@ -218,8 +218,8 @@
       "shared": "quiet",
       "moves": {
         "ask": [
-          "Knuckle, is that you outside berth {berth}?",
-          "I've got a light off berth {berth}. Knuckle, is that yours?"
+          "Tug Knuckle, is that you outside number {berth}?",
+          "Tug Knuckle, is that your running light out at number {berth}?"
         ],
         "report": [
           "Quay, Knuckle inbound for berth {berth}.",
@@ -234,15 +234,15 @@
           "I'll bring up the berth lights."
         ],
         "own": [
-          "Knuckle, I have you outside berth {berth}.",
-          "There you are. I've got you on the glass at berth {berth}."
+          "Tug Knuckle, I see you. You're just off number {berth}.",
+          "There you are. I've got you on the glass at number {berth}."
         ],
         "ack": [
           "That's us. I'll hold here.",
           "Copy, Quay. Holding outside."
         ],
         "shared": [
-          "I'll put a hand on berth {berth} for you."
+          "I'll send a deckhand to number {berth}."
         ]
       }
     },
@@ -259,10 +259,10 @@
       "shared": "coordinate",
       "moves": {
         "ask": [
-          "Quay, is that flatbed still on berth {berth}?"
+          "Quay Control, is that flatbed still on berth {berth}?"
         ],
         "report": [
-          "Hold outside berth {berth}. I've still got a flatbed across it."
+          "Hold short of number {berth}. The flatbed's still in the way."
         ],
         "answer": [
           "Still there. Driver's looking for the keys."
@@ -298,11 +298,11 @@
           "Can I have berth {berth} now?"
         ],
         "report": [
-          "Knuckle, berth {berth} is yours. I've put the lamp on.",
-          "I've got a clear berth {berth} for you, Knuckle."
+          "Tug Knuckle, you're clear for number {berth}. The lamp is on.",
+          "Knuckle, I've cleared number {berth} for you."
         ],
         "answer": [
-          "Berth {berth}. Follow the white lamp."
+          "Take number {berth}. Follow the white lamp."
         ],
         "commit": [
           "I see the lamp. Bringing her in.",
@@ -321,7 +321,7 @@
       "after": {
         "berth.held": {
           "report": [
-            "Flatbed's gone. Berth {berth} is yours."
+            "Flatbed's gone. You can have number {berth}."
           ],
           "answer": [
             "Found the keys. Come on in."
@@ -335,7 +335,7 @@
             "White line's clear again. Come into berth {berth}."
           ],
           "answer": [
-            "Latch moved it. Berth {berth} is all yours."
+            "Latch hauled it away. Number {berth} is all yours."
           ],
           "own": [
             "I see the white line again. Taking berth {berth}."
@@ -393,10 +393,10 @@
       "shared": "coordinate",
       "moves": {
         "ask": [
-          "Quay, am I carrying too much speed?"
+          "Quay Control, am I carrying too much speed?"
         ],
         "report": [
-          "Knuckle, wave off berth {berth}. I can see daylight under the stops."
+          "Go around, Knuckle. I can see daylight under the stops at number {berth}."
         ],
         "answer": [
           "Too fast for the collar. Come round again."
@@ -429,10 +429,10 @@
       "shared": "coordinate",
       "moves": {
         "ask": [
-          "Quay, what's sitting across my berth?"
+          "Quay Control, what's sitting across my berth?"
         ],
         "report": [
-          "Hold outside berth {berth}. Your {cargo} is still across the white line."
+          "Stay clear of number {berth}. Your {cargo} is still across the white line."
         ],
         "answer": [
           "It's the {cargo} you just brought us. Latch is rolling it clear."
@@ -454,6 +454,67 @@
   },
   "audio": {
     "index": "quay.studio.clips.json",
-    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice"
+    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "pickups": {
+      "control|Tug Knuckle, is that you outside number {berth}?": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|Tug Knuckle, is that your running light out at number {berth}?": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|Tug Knuckle, I see you. You're just off number {berth}.": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|There you are. I've got you on the glass at number {berth}.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "control|I'll send a deckhand to number {berth}.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "control|Hold short of number {berth}. The flatbed's still in the way.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "control|Knuckle, I've cleared number {berth} for you.": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|Tug Knuckle, you're clear for number {berth}. The lamp is on.": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|Take number {berth}. Follow the white lamp.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "control|Latch hauled it away. Number {berth} is all yours.": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "control|Flatbed's gone. You can have number {berth}.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "control|Go around, Knuckle. I can see daylight under the stops at number {berth}.": {
+        "direction": "Say the tug's name as two syllables, KNUH-kuhl. Let the L finish before the next word. Keep the rest conversational."
+      },
+      "control|Stay clear of number {berth}. Your {cargo} is still across the white line.": {
+        "direction": "Give the dock number a distinct beat. Use clear conversational English, as if the tug is copying you over a working radio."
+      },
+      "tug|Quay Control, am I carrying too much speed?": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "tug|Quay Control, what's sitting across my berth?": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "tug|Quay Control, is that flatbed still on berth {berth}?": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "tug|I've got the weight. That {cargo} isn't going anywhere.": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "deck|Knuckle, I have both pins at berth six.": {
+        "direction": "Give Knuckle its own beat before reporting both pins.",
+        "seed": 59011
+      },
+      "tug|Latch, I've lost the pump housing. I can still see the strap.": {
+        "direction": "Say Latch clearly before you give the report.",
+        "seed": 61303
+      }
+    }
   }
 }

@@ -1,32 +1,56 @@
 name: Build radio voice cast
 
 on:
+  push:
+    branches: [studio-voice-pickups]
   workflow_dispatch:
     inputs:
-      production:
-        description: Render the full cast after auditioning
-        type: boolean
-        default: false
-  push:
-    branches: [studio-voice-audition, studio-voice-production]
-    paths:
-      - '.github/workflows/voice-cast.yml'
-      - 'tools/voice_script.py'
-      - 'tools/render_cpu.py'
-      - 'tools/check_readings.py'
-      - 'radio/packs/*.radio.json'
+      scope:
+        description: Choose what to record
+        type: choice
+        options: [audition, production, pickups]
+        default: audition
 
 permissions:
   contents: read
 
 jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      batches: ${{ steps.matrix.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: matrix
+        env:
+          SCOPE: ${{ inputs.scope || 'pickups' }}
+        run: |
+          python3 - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, 'tools')
+          from voice_script import jobs, pickups, takes
+          rows = takes()
+          scope = os.environ['SCOPE']
+          if scope == 'production':
+              selected = list(range(1, len(list(jobs(rows))) + 1))
+          elif scope == 'pickups':
+              selected = [-i for i in range(1, len(list(jobs(pickups(rows), 8))) + 1)]
+              if not selected:
+                  raise SystemExit('No pickup direction in the project packs.')
+          else:
+              selected = [0]
+          print('batches=' + json.dumps(selected))
+          PYTHON
   render:
+    needs: select
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        batch: ${{ fromJSON((inputs.production || github.ref_name == 'studio-voice-production') && '[1,2,3,4,5,6]' || '[0]') }}
+        batch: ${{ fromJSON(needs.select.outputs.batches) }}
     env:
       SPEECH_NO_UPDATE_CHECK: '1'
     steps:

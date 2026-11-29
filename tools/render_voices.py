@@ -15,7 +15,7 @@ import tempfile
 import wave
 from zipfile import ZipFile
 
-from voice_script import PACKS, audition, takes
+from voice_script import PACKS, audition, choose, takes
 
 RATE = 24000
 MIX = ("highpass=f=125:p=1,lowpass=f=7200:p=1,"
@@ -123,7 +123,7 @@ def encode(path, pcm, ffmpeg):
                     str(path)], input=little_endian(pcm), check=True)
 
 def build(rows, sources, destination, only_audition, ffmpeg):
-    scene = audition(takes())
+    scene = audition(rows, required=only_audition)
     chosen = scene if only_audition else rows
     expected = {r[-1]["id"]: r[-1] for r in chosen}
     raw = collect(sources, expected)
@@ -167,23 +167,27 @@ def build(rows, sources, destination, only_audition, ffmpeg):
                 gap = .88 if i in (2, 4) else .28
                 reel.extend([0] * round(gap * RATE))
             reel.extend(scene_pcm[row[-1]["id"]])
-        encode(stage / "cast-audition.mp3", reel, ffmpeg)
+        if reel:
+            encode(stage / "cast-audition.mp3", reel, ffmpeg)
         files = [p for p in stage.rglob("*") if p.is_file()]
         # Move content-addressed banks before the indices that reference them. A failed render publishes nothing.
         for file in sorted(files, key=lambda p: p.suffix == ".json"):
             final = destination / file.relative_to(stage)
             final.parent.mkdir(parents=True, exist_ok=True)
             file.replace(final)
-    print(f"{len(chosen)} takes, {len(banks)} channel indices and a {len(reel)/RATE:.1f}s cast audition.")
+    print(f"Mastered {len(chosen)} takes and {len(banks)} channel indices.")
+    if reel:
+        print(f"Cast audition runs {len(reel)/RATE:.1f}s.")
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("sources", type=Path, nargs="+", help="Recorded WAV folder(s) or studio export ZIP(s)")
     parser.add_argument("--output", type=Path, default=ROOT)
+    parser.add_argument("--pack", action="append", help="Build only this pack; repeat to select several")
     parser.add_argument("--audition", action="store_true", help="Master the seven-line preview only")
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "ffmpeg")
     args = parser.parse_args()
-    build(takes(), args.sources, args.output, args.audition, args.ffmpeg)
+    build(choose(takes(), args.pack), args.sources, args.output, args.audition, args.ffmpeg)
 
 if __name__ == "__main__":
     main()

@@ -20,7 +20,7 @@ ACT = {
 }
 # Two short scenes for comparing delivery across all six roles.
 AUDITION = [
-    ("quay", "traffic.inbound", "control", "Knuckle, is that you outside berth four?"),
+    ("quay", "traffic.inbound", "control", "Tug Knuckle, is that you outside number four?"),
     ("quay", "traffic.inbound", "tug", "That's me. Same dent in the bow."),
     ("quay", "tow.lost", "tug", "Latch, my winch just ran light. Can you see the cable drum?"),
     ("quay", "tow.lost", "deck", "There's your cable drum. One yellow strap trailing."),
@@ -29,7 +29,7 @@ AUDITION = [
     ("strait", "flight.recalled", "tower", "Leave the last pass for tomorrow. I'll tell the hangar."),
 ]
 
-def takes():
+def takes(pickups_only=False):
     rows = []
     for path in sorted(PACKS.glob("*.radio.json")):
         pack = json.loads(path.read_text(encoding="utf-8"))
@@ -52,29 +52,73 @@ def takes():
                                 direction += " This is time-sensitive. Tighten the pace, keep your voice level."
                             spoken = re.sub(r"\bQuay\b", "Key", text)
                             digest = sha256("\n".join((pack["id"], event, who, text)).encode()).hexdigest()
+                            notes = pack.get("audio", {}).get("pickups", {})
+                            note = notes.get(who + "|" + text) or notes.get(who + "|" + template, {})
+                            if pickups_only and not note:
+                                continue
+                            if note.get("direction"):
+                                direction += " " + note["direction"]
+                            if "spoken" in note:
+                                spoken = note["spoken"].format(**dict(zip(slots, values)))
+                            seed = note.get("seed", int(digest[:8], 16) & 0x7fffffff)
                             spec = dict(id="rc-" + digest[:16], character=who, text=spoken,
                                         engine=ENGINE, voice=voice, instruct=direction,
-                                        seed=int(digest[:8], 16) & 0x7fffffff)
+                                        seed=seed)
                             rows.append((pack["id"], event, who, text, spec))
     return rows
 
-def audition(rows):
+def audition(rows, required=True):
     lookup = {row[:4]: row for row in rows}
+    if not all(key in lookup for key in AUDITION):
+        if required:
+            raise ValueError("The cast reel needs the seven original audition lines across both starter packs.")
+        return []
     return [lookup[key] for key in AUDITION]
 
-def jobs(rows):
-    for start in range(0, len(rows), 48):
-        yield {"name": f"radio-cast-{start // 48 + 1:02d}", "format": "wav",
-               "lines": [row[-1] for row in rows[start:start + 48]]}
+def pickups(rows):
+    chosen = {r[-1]["id"] for r in takes(pickups_only=True)}
+    return [r for r in rows if r[-1]["id"] in chosen]
 
-def write_jobs(folder):
+def jobs(rows, max_lines=48):
+    lines, characters, number = [], 0, 1
+    for row in rows:
+        line = row[-1]
+        length = len(line["text"])
+        if length > 600 or len(line["instruct"]) > 600:
+            raise ValueError(f"Smart Voice Workshop accepts up to 600 characters for text and direction: {line['id']}")
+        if len(lines) == max_lines or characters + length > 12000:
+            yield {"name": f"radio-cast-{number:02d}", "format": "wav", "lines": lines}
+            lines, characters, number = [], 0, number + 1
+        lines.append(line)
+        characters += length
+    if lines:
+        yield {"name": f"radio-cast-{number:02d}", "format": "wav", "lines": lines}
+
+def choose(rows, ids):
+    if not ids:
+        return rows
+    missing = set(ids) - {r[0] for r in rows}
+    if missing:
+        raise ValueError(f"Unknown pack: {', '.join(sorted(missing))}")
+    return [r for r in rows if r[0] in ids]
+
+def studio_jobs(rows):
+    batches = list(jobs(rows))
+    scene = audition(rows, required=False)
+    if scene:
+        batches.append(dict(name="radio-cast-audition", format="wav", lines=[r[-1] for r in scene]))
+    for i, batch in enumerate(jobs(pickups(rows), max_lines=8), 1):
+        batches.append({**batch, "name": f"radio-cast-pickups-{i:02d}"})
+    return batches
+
+def write_jobs(folder, rows):
     folder.mkdir(parents=True, exist_ok=True)
-    rows = takes()
-    preview = dict(name="radio-cast-audition", format="wav", lines=[r[-1] for r in audition(rows)])
-    for job in [preview, *jobs(rows)]:
+    for job in studio_jobs(rows):
         (folder / (job["name"] + ".json")).write_text(json.dumps(job, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    write_jobs(parser.parse_args().folder)
+    parser.add_argument("--pack", action="append", help="Limit the session to a pack ID; repeat to select several")
+    args = parser.parse_args()
+    write_jobs(args.folder, choose(takes(), args.pack))

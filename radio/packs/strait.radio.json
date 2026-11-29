@@ -125,7 +125,7 @@
           "Still climbing on the {side}. I'm already off boost."
         ],
         "answer": [
-          "Needle hasn't moved. I think the gauge is sticking."
+          "The needle's stuck in the same spot. Might be the gauge."
         ],
         "commit": [
           "I'll stay on your shoulder until it drops."
@@ -134,7 +134,7 @@
           "Kite, that trail's hanging on. I'll stay with you."
         ],
         "ack": [
-          "Stay in sight. I'm watching the needle."
+          "Stay where I can see you. I'm watching the needle."
         ],
         "shared": [
           "I'll stay close for another minute."
@@ -312,7 +312,7 @@
       "shared": "coordinate",
       "moves": {
         "ask": [
-          "Breakwater, same {side} lamp again. Do you still want the last pass?"
+          "Breakwater, the {side} warning light is back. You still want the last pass?"
         ],
         "report": [
           "Kite, that's twice on the {side} pack. Bring it back while the paint's still on it."
@@ -330,13 +330,39 @@
           "Copy. I'll leave the board up for the fitters."
         ],
         "shared": [
-          "We'll leave the last pass for another day. Coming home."
+          "Last pass can wait. I'm coming home."
         ]
       }
     }
   },
   "audio": {
     "index": "strait.studio.clips.json",
-    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice"
+    "engine": "Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "pickups": {
+      "pilot|Stay where I can see you. I'm watching the needle.": {
+        "direction": "You are pointing something out through glass. Say exactly what the instrument shows. Leave a small beat before the next thought."
+      },
+      "pilot|The needle's stuck in the same spot. Might be the gauge.": {
+        "direction": "You are pointing something out through glass. Say exactly what the instrument shows. Leave a small beat before the next thought."
+      },
+      "pilot|Breakwater, the {side} warning light is back. You still want the last pass?": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "pilot|Last pass can wait. I'm coming home.": {
+        "direction": "A short, practical call. Make the first word clear before you add the detail."
+      },
+      "pilot|Morrow, my left drive just lit the hot lamp. Coming out of boost.": {
+        "direction": "Give Morrow its own beat, then point out the instrument reading.",
+        "seed": 77431
+      },
+      "wing|Kite, your right pack is painting a white line across the bay.": {
+        "direction": "Give the name Kite its own beat. Aim the next phrase at your partner's right side.",
+        "seed": 52832
+      },
+      "tower|Kite, that's twice on the right pack. Bring it back while the paint's still on it.": {
+        "direction": "Call the pilot's name distinctly. Give the last phrase a little dry humor.",
+        "seed": 66123
+      }
+    }
   }
 }
